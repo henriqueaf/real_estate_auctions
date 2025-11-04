@@ -17,8 +17,9 @@ defmodule RealEstateAuctions.Repo.Migrations.CreateAuctions do
       add :description, :string
       add :sale_mode, :string, null: false
       add :address_link, :string, null: false
+      add :additional_info, :map
 
-      add :caixa_file_id, references(:caixa_files)
+      add :city_id, references(:cities)
 
       timestamps(type: :utc_datetime)
     end

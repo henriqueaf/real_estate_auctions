@@ -1,0 +1,19 @@
+<div class="grid grid-flow-row gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  <%= Enum.map(@auctions, fn auction -> %>
+    <div class="card bg-base-100 shadow-xl">
+      <figure>
+        <img
+          src="https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp"
+          alt="Shoes" />
+      </figure>
+      <div class="card-body">
+        <h2 class="card-title"><%= auction.number %></h2>
+        <p><%= "#{auction.neighborhood} - #{auction.city} - #{auction.state}" %></p>
+        <p><%= auction.address %></p>
+        <div class="card-actions justify-end">
+          <button class="btn btn-primary">Buy Now</button>
+        </div>
+      </div>
+    </div>
+  <% end) %>
+</div>

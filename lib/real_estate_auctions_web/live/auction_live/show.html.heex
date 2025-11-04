@@ -1,0 +1,26 @@
+<.header>
+  Auction <%= @auction.id %>
+  <:subtitle>This is a auction record from your database.</:subtitle>
+  <:actions>
+    <.link patch={~p"/auctions/#{@auction}/show/edit"} phx-click={JS.push_focus()}>
+      <.button>Edit auction</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Number"><%= @auction.number %></:item>
+</.list>
+
+<.back navigate={~p"/auctions"}>Back to auctions</.back>
+
+<.modal :if={@live_action == :edit} id="auction-modal" show on_cancel={JS.patch(~p"/auctions/#{@auction}")}>
+  <.live_component
+    module={RealEstateAuctionsWeb.AuctionLive.FormComponent}
+    id={@auction.id}
+    title={@page_title}
+    action={@live_action}
+    auction={@auction}
+    patch={~p"/auctions/#{@auction}"}
+  />
+</.modal>

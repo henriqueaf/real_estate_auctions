@@ -4,6 +4,8 @@ defmodule RealEstateAuctions.Caixa.ApiClient do
   list from Caixa API.
   """
 
+  @default_user_agent "Mozilla/5.0 (X11; Linux x86_64)"
+
   defp api_base_url, do: Application.get_env(:real_estate_auctions, :caixa_api_url)
 
   @doc """
@@ -21,24 +23,74 @@ defmodule RealEstateAuctions.Caixa.ApiClient do
   """
   def auctions_csv_by_state(state) when is_atom(state) do
     state
-    |> build_url()
-    |> make_request()
+    |> build_auctions_csv_url()
+    |> make_get_request()
     |> handle_http_response()
   end
 
   def auction_details_page(auction_address_link) when is_binary(auction_address_link) do
     auction_address_link
-    |> make_request()
+    |> make_get_request()
     |> handle_http_response()
   end
 
-  defp build_url(state) when is_atom(state) do
-    "#{api_base_url()}/listaweb/Lista_imoveis_#{state}.csv"
+  def cities_html_by_state(state) when is_atom(state) do
+    request_body = URI.encode_query(%{cmb_estado: state})
+
+    build_cities_url()
+    |> make_post_request(request_body)
+    |> handle_http_response()
   end
 
-  defp make_request(url) when is_binary(url) do
-    headers = %{"Origin" => api_base_url(), "User-Agent" => "Mozilla/5.0 (X11; Linux x86_64)"}
+  def auction_numbers_html_by_state_and_city_code(state, city_code) when is_atom(state) do
+    request_body = URI.encode_query(%{hdn_estado: state, hdn_cidade: city_code})
+
+    build_auction_numbers_html_url()
+    |> make_post_request(request_body)
+    |> handle_http_response()
+  end
+
+  def auction_list_html_by_auction_numbers(auction_numbers_string) when is_binary(auction_numbers_string) do
+    request_body = URI.encode_query(%{hdnImov: auction_numbers_string})
+
+    build_auction_list_html_url()
+    |> make_post_request(request_body)
+    |> handle_http_response()
+  end
+
+  defp build_cities_url() do
+    build_url("/sistema/carregaListaCidades.asp")
+  end
+
+  defp build_auction_numbers_html_url() do
+    build_url("/sistema/carregaPesquisaImoveis.asp")
+  end
+
+  defp build_auction_list_html_url() do
+    build_url("/sistema/carregaListaImoveis.asp")
+  end
+
+  defp build_auctions_csv_url(state) when is_atom(state) do
+    build_url("/listaweb/Lista_imoveis_#{state}.csv")
+  end
+
+  defp build_url(path) do
+    "#{api_base_url()}#{path}"
+  end
+
+  defp make_get_request(url) when is_binary(url) do
+    headers = %{"Origin" => api_base_url(), "User-Agent" => @default_user_agent}
     HTTPoison.get(url, headers)
+  end
+
+  defp make_post_request(url, request_body) when is_binary(url) and is_binary(request_body) do
+    headers = %{
+      "Content-Type" => "application/x-www-form-urlencoded; charset=UTF-8",
+      "Origin" => api_base_url(),
+      "User-Agent" => @default_user_agent
+    }
+
+    HTTPoison.post(url, request_body, headers)
   end
 
   defp handle_http_response({response_status, response}) do

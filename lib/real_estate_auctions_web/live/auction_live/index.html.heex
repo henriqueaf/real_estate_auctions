@@ -1,0 +1,41 @@
+<.header>
+  Listing Auctions
+  <:actions>
+    <.link patch={~p"/auctions/new"}>
+      <.button>New Auction</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table
+  id="auctions"
+  rows={@streams.auctions}
+  row_click={fn {_id, auction} -> JS.navigate(~p"/auctions/#{auction}") end}
+>
+  <:col :let={{_id, auction}} label="Number"><%= auction.number %></:col>
+  <:action :let={{_id, auction}}>
+    <div class="sr-only">
+      <.link navigate={~p"/auctions/#{auction}"}>Show</.link>
+    </div>
+    <.link patch={~p"/auctions/#{auction}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={{id, auction}}>
+    <.link
+      phx-click={JS.push("delete", value: %{id: auction.id}) |> hide("##{id}")}
+      data-confirm="Are you sure?"
+    >
+      Delete
+    </.link>
+  </:action>
+</.table>
+
+<.modal :if={@live_action in [:new, :edit]} id="auction-modal" show on_cancel={JS.patch(~p"/auctions")}>
+  <.live_component
+    module={RealEstateAuctionsWeb.AuctionLive.FormComponent}
+    id={@auction.id || :new}
+    title={@page_title}
+    action={@live_action}
+    auction={@auction}
+    patch={~p"/auctions"}
+  />
+</.modal>

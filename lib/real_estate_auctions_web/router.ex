@@ -18,6 +18,15 @@ defmodule RealEstateAuctionsWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    # get "/auctions", AuctionController, :index
+
+    # live "/auctions_live", AuctionsLive.Index
+    live "/auctions", AuctionLive.Index, :index
+    live "/auctions/new", AuctionLive.Index, :new
+    live "/auctions/:id/edit", AuctionLive.Index, :edit
+
+    live "/auctions/:id", AuctionLive.Show, :show
+    live "/auctions/:id/show/edit", AuctionLive.Show, :edit
   end
 
   # Other scopes may use custom stacks.

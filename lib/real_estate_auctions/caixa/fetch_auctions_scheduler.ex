@@ -23,14 +23,14 @@ defmodule RealEstateAuctions.Caixa.FetchAuctionsScheduler do
   def handle_info(:fetch_auctions, _state) do
     IO.puts "=============== Start fetching auctions =================="
 
-    for state <- Application.get_env(:real_estate_auctions, :available_states) do
-      FetchAuctionsByState.call(state)
-      :timer.sleep(3000) # 3 seconds in milliseconds
-    end
+    # for state <- Application.get_env(:real_estate_auctions, :available_states) do
+    #   FetchAuctionsByState.call(state)
+    #   :timer.sleep(3000) # 3 seconds in milliseconds
+    # end
 
-    Task.start(fn ->
-      FetchAuctionsAdditionalInfo.call()
-    end)
+    # Task.start(fn ->
+    #   FetchAuctionsAdditionalInfo.call()
+    # end)
 
     schedule_process_message(false)
 
